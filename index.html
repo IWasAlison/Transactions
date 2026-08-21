@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Toman — Money Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="blob blob-a"></div>
+<div class="blob blob-b"></div>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">﷼</span>
+      <h1>Toman</h1>
+    </div>
+    <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+  </header>
+
+  <section class="balance-card" id="balance-card">
+    <div class="balance-top">
+      <span class="balance-label">Balance</span>
+      <div class="balance-filter" id="balance-filter"></div>
+    </div>
+    <div class="balance-main">
+      <span class="balance-amount" id="balance-amount">0</span>
+      <span class="balance-unit">Toman</span>
+    </div>
+    <div class="balance-split">
+      <div class="split income">
+        <span class="split-emoji">↗️</span>
+        <span class="split-text">
+          <span class="split-label">Income</span>
+          <span class="split-amount" id="income-total">0</span>
+        </span>
+      </div>
+      <div class="split expense">
+        <span class="split-emoji">↘️</span>
+        <span class="split-text">
+          <span class="split-label">Expense</span>
+          <span class="split-amount" id="expense-total">0</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <form class="entry-card" id="entry-form">
+
+    <div class="amount-row">
+      <input type="number" inputmode="numeric" id="amount" class="amount-input" placeholder="0" min="0" step="1" required />
+      <span class="amount-unit">Toman</span>
+    </div>
+
+    <div class="type-toggle" id="type-toggle">
+      <button type="button" class="type-btn expense active" data-type="expense">
+        <span class="type-emoji">↘️</span> Expense
+      </button>
+      <button type="button" class="type-btn income" data-type="income">
+        <span class="type-emoji">↗️</span> Income
+      </button>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>Category</label>
+        <button type="button" class="add-chip-btn" data-target="category">+ Add</button>
+      </div>
+      <div class="chip-grid" id="category-chips"></div>
+    </div>
+
+    <div class="field" id="subcategory-field">
+      <div class="field-head">
+        <label>Subcategory</label>
+        <button type="button" class="add-chip-btn" data-target="subcategory">+ Add</button>
+      </div>
+      <div class="chip-grid" id="subcategory-chips"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>Who</label>
+        <button type="button" class="add-chip-btn" data-target="person">+ Add</button>
+      </div>
+      <div class="chip-grid" id="person-chips"></div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submit-btn">
+      <span id="submit-text">Add entry</span>
+    </button>
+    <p class="status-msg" id="status-msg"></p>
+  </form>
+
+  <section class="history">
+    <div class="history-head">
+      <h2>Recent</h2>
+      <button id="refresh-btn" class="icon-btn small" title="Refresh from sheet">↻</button>
+    </div>
+    <div id="tx-list" class="tx-list">
+      <p class="empty-msg" id="empty-msg">No entries yet.</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- Modal: add category / subcategory / person -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal">
+    <h3 id="modal-title">Add category</h3>
+    <input id="modal-name" class="modal-input" placeholder="Name" maxlength="24" />
+
+    <p class="modal-sub">Pick an emoji</p>
+    <div id="modal-emojis" class="emoji-grid"></div>
+
+    <p class="modal-sub">Pick a color</p>
+    <div id="modal-colors" class="color-grid"></div>
+
+    <div class="modal-actions">
+      <button type="button" id="modal-cancel" class="btn-ghost">Cancel</button>
+      <button type="button" id="modal-save" class="btn-solid">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: settings -->
+<div id="settings-overlay" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>Settings</h3>
+    <p class="modal-sub">Google Sheet connection (Apps Script Web App URL)</p>
+    <input id="sheet-url" class="modal-input" placeholder="https://script.google.com/macros/s/.../exec" />
+    <p class="hint">Deploy the included <code>google-apps-script.gs</code> as a Web App and paste its URL here. See README.md.</p>
+    <div class="modal-actions">
+      <button type="button" id="settings-cancel" class="btn-ghost">Cancel</button>
+      <button type="button" id="settings-save" class="btn-solid">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
