@@ -403,6 +403,30 @@ function visibleTransactions(){
     : transactions.filter(tx => tx.person === balanceFilter);
 }
 
+function txRowHtml(tx){
+  const catList = tx.type === 'expense' ? state.expenseCategories : state.incomeCategories;
+  const cat = findMeta(catList, tx.category);
+  const person = findMeta(state.people, tx.person);
+  const hasSub = tx.type === 'expense' && tx.subcategory;
+  const sub = hasSub ? findMeta(state.subcategories, tx.subcategory) : null;
+  const titleText = hasSub
+    ? `${escapeHtml(tx.category)} · ${sub.emoji} ${escapeHtml(tx.subcategory)}`
+    : escapeHtml(tx.category);
+  const subText = `${person.emoji} ${escapeHtml(tx.person)} · ${formatDate(tx.date)}`
+    + (tx.description ? ` · ${escapeHtml(tx.description)}` : '');
+
+  return `
+    <div class="tx-row">
+      <div class="tx-emoji" style="--tx-color:${cat.color}33">${cat.emoji}</div>
+      <div class="tx-info">
+        <div class="tx-title">${titleText}</div>
+        <div class="tx-sub">${subText}</div>
+      </div>
+      <div class="tx-amount ${tx.type}">${tx.type === 'income' ? '+' : '−'}${formatNumber(tx.amount)}</div>
+    </div>
+  `;
+}
+
 function renderTransactions(){
   txList.innerHTML = '';
   const list = visibleTransactions();
@@ -410,30 +434,7 @@ function renderTransactions(){
     txList.appendChild(emptyMsg);
     return;
   }
-  list.slice(0, 30).forEach(tx => {
-    const catList = tx.type === 'expense' ? state.expenseCategories : state.incomeCategories;
-    const cat = findMeta(catList, tx.category);
-    const person = findMeta(state.people, tx.person);
-    const hasSub = tx.type === 'expense' && tx.subcategory;
-    const sub = hasSub ? findMeta(state.subcategories, tx.subcategory) : null;
-    const titleText = hasSub
-      ? `${escapeHtml(tx.category)} · ${sub.emoji} ${escapeHtml(tx.subcategory)}`
-      : escapeHtml(tx.category);
-    const subText = `${person.emoji} ${escapeHtml(tx.person)} · ${formatDate(tx.date)}`
-      + (tx.description ? ` · ${escapeHtml(tx.description)}` : '');
-
-    const row = document.createElement('div');
-    row.className = 'tx-row';
-    row.innerHTML = `
-      <div class="tx-emoji" style="--tx-color:${cat.color}33">${cat.emoji}</div>
-      <div class="tx-info">
-        <div class="tx-title">${titleText}</div>
-        <div class="tx-sub">${subText}</div>
-      </div>
-      <div class="tx-amount ${tx.type}">${tx.type === 'income' ? '+' : '−'}${formatNumber(tx.amount)}</div>
-    `;
-    txList.appendChild(row);
-  });
+  txList.innerHTML = list.slice(0, 30).map(txRowHtml).join('');
 }
 
 function updateTotals(){
@@ -522,7 +523,7 @@ function renderSummary(){
   const months = new Map();
   list.forEach(tx => {
     const { key, label } = jalaliMonth(tx.date);
-    if(!months.has(key)) months.set(key, { label, income: 0, expense: 0, incomeCats: new Map(), expenseCats: new Map() });
+    if(!months.has(key)) months.set(key, { label, income: 0, expense: 0, incomeCats: new Map(), expenseCats: new Map(), txs: [] });
     const m = months.get(key);
     const amt = Number(tx.amount) || 0;
     if(tx.type === 'income'){
@@ -532,6 +533,7 @@ function renderSummary(){
       m.expense += amt;
       m.expenseCats.set(tx.category, (m.expenseCats.get(tx.category) || 0) + amt);
     }
+    m.txs.push(tx);
   });
 
   [...months.keys()].sort().reverse().forEach(key => {
@@ -539,6 +541,7 @@ function renderSummary(){
     const net = m.income - m.expense;
     const catsHtml = renderSummaryCatGroup('Income', m.incomeCats, state.incomeCategories)
       + renderSummaryCatGroup('Expense', m.expenseCats, state.expenseCategories);
+    const txCountLabel = `Show ${m.txs.length} transaction${m.txs.length === 1 ? '' : 's'}`;
 
     const card = document.createElement('div');
     card.className = 'summary-month';
@@ -558,6 +561,8 @@ function renderSummary(){
         </div>
       </div>
       <div class="summary-cats">${catsHtml}</div>
+      <button type="button" class="summary-tx-toggle" data-show="${txCountLabel}" data-hide="Hide transactions">${txCountLabel}</button>
+      <div class="summary-tx-list hidden">${m.txs.map(txRowHtml).join('')}</div>
     `;
     summaryList.appendChild(card);
   });
@@ -566,6 +571,13 @@ function renderSummary(){
 summaryBtn.addEventListener('click', () => { renderSummary(); summaryOverlay.classList.remove('hidden'); });
 summaryClose.addEventListener('click', () => summaryOverlay.classList.add('hidden'));
 summaryOverlay.addEventListener('click', (e) => { if(e.target === summaryOverlay) summaryOverlay.classList.add('hidden'); });
+summaryList.addEventListener('click', (e) => {
+  const btn = e.target.closest('.summary-tx-toggle');
+  if(!btn) return;
+  const wrap = btn.nextElementSibling;
+  wrap.classList.toggle('hidden');
+  btn.textContent = wrap.classList.contains('hidden') ? btn.dataset.show : btn.dataset.hide;
+});
 
 /* ---------- Init ---------- */
 
