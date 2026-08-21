@@ -5,7 +5,7 @@
  * 1. Create a new Google Sheet.
  * 2. Rename the first tab to exactly: Transactions
  * 3. In row 1, add these headers (exact spelling):
- *    Date | Type | Amount | Category | Subcategory | Person
+ *    Date | Type | Amount | Category | Subcategory | Person | Description
  * 4. In the Sheet, go to Extensions > Apps Script.
  * 5. Delete any placeholder code and paste this whole file in.
  * 6. Click Deploy > New deployment.
@@ -51,6 +51,7 @@ function doPost(e) {
     body.category || '',
     body.subcategory || '',
     body.person || '',
+    body.description || '',
   ]);
   return jsonResponse_({ status: 'ok' });
 }

@@ -76,6 +76,7 @@ const categoryChips = el('category-chips');
 const subcategoryField = el('subcategory-field');
 const subcategoryChips = el('subcategory-chips');
 const personChips = el('person-chips');
+const descriptionInput = el('description');
 const entryForm = el('entry-form');
 const statusMsg = el('status-msg');
 const submitBtn = el('submit-btn');
@@ -343,6 +344,7 @@ entryForm.addEventListener('submit', async (e) => {
 
   const parts = splitAmount(amount, selected.people.length);
   const now = new Date().toISOString();
+  const description = descriptionInput.value.trim();
   const txs = selected.people.map((personName, i) => ({
     date: now,
     type: currentType,
@@ -350,6 +352,7 @@ entryForm.addEventListener('submit', async (e) => {
     category: selected.category,
     subcategory: currentType === 'expense' ? selected.subcategory : '',
     person: personName,
+    description,
   }));
 
   submitBtn.disabled = true;
@@ -367,6 +370,7 @@ entryForm.addEventListener('submit', async (e) => {
     renderTransactions();
     updateTotals();
     amountInput.value = '';
+    descriptionInput.value = '';
     splitHint.textContent = '';
     setStatus('Saved ✓', false);
   }catch(err){
@@ -410,6 +414,8 @@ function renderTransactions(){
     const titleText = hasSub
       ? `${escapeHtml(tx.category)} · ${sub.emoji} ${escapeHtml(tx.subcategory)}`
       : escapeHtml(tx.category);
+    const subText = `${person.emoji} ${escapeHtml(tx.person)} · ${formatDate(tx.date)}`
+      + (tx.description ? ` · ${escapeHtml(tx.description)}` : '');
 
     const row = document.createElement('div');
     row.className = 'tx-row';
@@ -417,7 +423,7 @@ function renderTransactions(){
       <div class="tx-emoji" style="--tx-color:${cat.color}33">${cat.emoji}</div>
       <div class="tx-info">
         <div class="tx-title">${titleText}</div>
-        <div class="tx-sub">${person.emoji} ${escapeHtml(tx.person)} · ${formatDate(tx.date)}</div>
+        <div class="tx-sub">${subText}</div>
       </div>
       <div class="tx-amount ${tx.type}">${tx.type === 'income' ? '+' : '−'}${formatNumber(tx.amount)}</div>
     `;
@@ -463,6 +469,7 @@ async function loadTransactions(){
       category: r.Category || r.category,
       subcategory: r.Subcategory || r.subcategory,
       person: r.Person || r.person,
+      description: r.Description || r.description || '',
     })).reverse();
     renderTransactions();
     updateTotals();

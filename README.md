@@ -16,7 +16,7 @@ using a Google Sheet as its database. Built to run for free on GitHub Pages.
 1. Create a new Google Sheet.
 2. Rename the first tab (bottom-left) to exactly: `Transactions`
 3. In row 1, add these column headers, in order:
-   `Date | Type | Amount | Category | Subcategory | Person`
+   `Date | Type | Amount | Category | Subcategory | Person | Description`
 4. In the Sheet menu, go to **Extensions → Apps Script**.
 5. Delete the placeholder `myFunction() {}` code, and paste in the full
    contents of `google-apps-script.gs`.
@@ -45,6 +45,8 @@ using a Google Sheet as its database. Built to run for free on GitHub Pages.
 ## Notes
 
 - All amounts are treated as whole Toman (no decimals).
+- Each entry can have an optional free-text description, saved to the
+  `Description` column in the Sheet.
 - Categories, subcategories and people can be extended any time with the
   **+ Add** buttons — each new one gets its own emoji and color, which you
   pick from a small picker.
