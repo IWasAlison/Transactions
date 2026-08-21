@@ -445,8 +445,8 @@ function updateTotals(){
 function formatNumber(n){ return Math.round(n).toLocaleString('en-US'); }
 function formatDate(iso){
   const d = new Date(iso);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' +
-    d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString('fa-IR-u-nu-latn', { month: 'short', day: 'numeric' }) + ' · ' +
+    d.toLocaleTimeString('fa-IR-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
 }
 function escapeHtml(str){
   return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -1,0 +1,12 @@
+{
+  "name": "Toman — Money Tracker",
+  "short_name": "Toman",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100e18",
+  "theme_color": "#100e18",
+  "icons": [
+    { "src": "media/icons/dollar.webp", "sizes": "256x256", "type": "image/webp", "purpose": "any maskable" }
+  ]
+}
