@@ -104,6 +104,11 @@ const settingsCancel = el('settings-cancel');
 const settingsSave = el('settings-save');
 const refreshBtn = el('refresh-btn');
 
+const summaryBtn = el('summary-btn');
+const summaryOverlay = el('summary-overlay');
+const summaryList = el('summary-list');
+const summaryClose = el('summary-close');
+
 let modalTarget = null;
 let modalPickedEmoji = null;
 let modalPickedColor = null;
@@ -479,6 +484,88 @@ async function loadTransactions(){
 }
 
 refreshBtn.addEventListener('click', loadTransactions);
+
+/* ---------- Monthly summary ---------- */
+
+function jalaliMonth(dateStr){
+  const d = new Date(dateStr);
+  const keyFmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn', { year: 'numeric', month: '2-digit' });
+  const parts = keyFmt.formatToParts(d);
+  const year = parts.find(p => p.type === 'year').value;
+  const month = parts.find(p => p.type === 'month').value;
+  const label = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn', { year: 'numeric', month: 'long' }).format(d);
+  return { key: `${year}-${month}`, label };
+}
+
+function renderSummaryCatGroup(label, catMap, metaList){
+  if(catMap.size === 0) return '';
+  const rows = [...catMap.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, amount]) => {
+      const meta = findMeta(metaList, name);
+      return `<div class="summary-cat-row"><span class="summary-cat-name">${meta.emoji} ${escapeHtml(name)}</span><span class="summary-cat-amount">${formatNumber(amount)}</span></div>`;
+    }).join('');
+  return `<p class="summary-cat-group-label">${label}</p>${rows}`;
+}
+
+function renderSummary(){
+  summaryList.innerHTML = '';
+  const list = visibleTransactions();
+  if(list.length === 0){
+    const p = document.createElement('p');
+    p.className = 'summary-empty';
+    p.textContent = 'No entries yet.';
+    summaryList.appendChild(p);
+    return;
+  }
+
+  const months = new Map();
+  list.forEach(tx => {
+    const { key, label } = jalaliMonth(tx.date);
+    if(!months.has(key)) months.set(key, { label, income: 0, expense: 0, incomeCats: new Map(), expenseCats: new Map() });
+    const m = months.get(key);
+    const amt = Number(tx.amount) || 0;
+    if(tx.type === 'income'){
+      m.income += amt;
+      m.incomeCats.set(tx.category, (m.incomeCats.get(tx.category) || 0) + amt);
+    } else {
+      m.expense += amt;
+      m.expenseCats.set(tx.category, (m.expenseCats.get(tx.category) || 0) + amt);
+    }
+  });
+
+  [...months.keys()].sort().reverse().forEach(key => {
+    const m = months.get(key);
+    const net = m.income - m.expense;
+    const catsHtml = renderSummaryCatGroup('Income', m.incomeCats, state.incomeCategories)
+      + renderSummaryCatGroup('Expense', m.expenseCats, state.expenseCategories);
+
+    const card = document.createElement('div');
+    card.className = 'summary-month';
+    card.innerHTML = `
+      <div class="summary-month-head">
+        <span class="summary-month-title">${escapeHtml(m.label)}</span>
+        <span class="summary-month-net ${net >= 0 ? 'positive' : 'negative'}">${net >= 0 ? '+' : '−'}${formatNumber(Math.abs(net))}</span>
+      </div>
+      <div class="summary-month-totals">
+        <div class="split income">
+          <span class="split-emoji">↗️</span>
+          <span class="split-text"><span class="split-label">Income</span><span class="split-amount">${formatNumber(m.income)}</span></span>
+        </div>
+        <div class="split expense">
+          <span class="split-emoji">↘️</span>
+          <span class="split-text"><span class="split-label">Expense</span><span class="split-amount">${formatNumber(m.expense)}</span></span>
+        </div>
+      </div>
+      <div class="summary-cats">${catsHtml}</div>
+    `;
+    summaryList.appendChild(card);
+  });
+}
+
+summaryBtn.addEventListener('click', () => { renderSummary(); summaryOverlay.classList.remove('hidden'); });
+summaryClose.addEventListener('click', () => summaryOverlay.classList.add('hidden'));
+summaryOverlay.addEventListener('click', (e) => { if(e.target === summaryOverlay) summaryOverlay.classList.add('hidden'); });
 
 /* ---------- Init ---------- */
 

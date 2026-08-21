@@ -105,6 +105,7 @@ h1,h2,h3{
 }
 .icon-btn:hover{ background: var(--surface-2); transform: translateY(-1px); }
 .icon-btn.small{ width: 34px; height: 34px; font-size: 16px; }
+.topbar-actions{ display: flex; align-items: center; gap: 8px; }
 
 /* Balance card */
 .balance-card{
@@ -440,6 +441,68 @@ h1,h2,h3{
   .modal{ border-radius: var(--radius-xl); }
 }
 .modal h3{ font-size: 19px; margin-bottom: 14px; }
+.modal-tall{ max-height: 88vh; display: flex; flex-direction: column; }
+.modal-tall h3{ flex-shrink: 0; }
+.modal-tall .modal-actions{ flex-shrink: 0; }
+
+/* Monthly summary */
+.summary-list{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+}
+.summary-empty{ color: var(--muted); text-align: center; padding: 20px 0; font-size: 14px; }
+.summary-month{
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+.summary-month-head{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.summary-month-title{
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 15.5px;
+}
+.summary-month-net{
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 15px;
+}
+.summary-month-net.positive{ color: var(--income); }
+.summary-month-net.negative{ color: var(--expense); }
+.summary-month-totals{
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.summary-month-totals .split{ padding: 8px 10px; }
+.summary-cats{ display: flex; flex-direction: column; gap: 4px; }
+.summary-cat-group-label{
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin: 6px 0 4px;
+}
+.summary-cat-row{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  padding: 3px 0;
+}
+.summary-cat-name{ display: flex; align-items: center; gap: 6px; color: var(--text); }
+.summary-cat-amount{ font-family: 'JetBrains Mono', monospace; color: var(--muted); white-space: nowrap; }
 .modal-input{
   width: 100%;
   background: var(--surface-2);

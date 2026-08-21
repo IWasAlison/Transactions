@@ -70,6 +70,9 @@ using a Google Sheet as its database. Built to run for free on GitHub Pages.
 - If the Sheet URL isn't set yet, the app will tell you to add it in
   Settings before it can save or load anything.
 - Transaction dates/times are shown using the Iranian (Jalali) calendar.
+- Tap the 📊 icon in the top right for a monthly summary: income, expense
+  and net totals per Jalali month, broken down by category. It respects
+  whichever person filter is active on the Balance card.
 - iOS's `apple-touch-icon` support for `.webp` files is inconsistent on
   older iOS versions — if the home screen icon doesn't pick up
   `dollar.webp` on your device, converting it to `.png` and pointing the

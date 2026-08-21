@@ -29,7 +29,10 @@
       <span class="brand-mark"><img src="media/icons/dollar.webp" alt="" /></span>
       <h1>Toman</h1>
     </div>
-    <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+    <div class="topbar-actions">
+      <button id="summary-btn" class="icon-btn" title="Monthly summary" aria-label="Monthly summary">📊</button>
+      <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+    </div>
   </header>
 
   <section class="balance-card" id="balance-card">
@@ -154,6 +157,17 @@
     <div class="modal-actions">
       <button type="button" id="settings-cancel" class="btn-ghost">Cancel</button>
       <button type="button" id="settings-save" class="btn-solid">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: monthly summary -->
+<div id="summary-overlay" class="modal-overlay hidden">
+  <div class="modal modal-tall">
+    <h3>Monthly summary</h3>
+    <div id="summary-list" class="summary-list"></div>
+    <div class="modal-actions">
+      <button type="button" id="summary-close" class="btn-solid">Close</button>
     </div>
   </div>
 </div>
