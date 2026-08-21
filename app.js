@@ -64,7 +64,7 @@ let settings = loadSettings();
 let transactions = [];
 
 let currentType = 'expense';
-let selected = { category: null, subcategory: null, person: null };
+let selected = { category: null, subcategory: null, people: [] };
 let balanceFilter = 'all';
 
 /* ---------- DOM refs ---------- */
@@ -80,6 +80,7 @@ const entryForm = el('entry-form');
 const statusMsg = el('status-msg');
 const submitBtn = el('submit-btn');
 const submitText = el('submit-text');
+const splitHint = el('split-hint');
 const txList = el('tx-list');
 const emptyMsg = el('empty-msg');
 const balanceAmount = el('balance-amount');
@@ -138,10 +139,42 @@ function renderSubcategories(){
   });
 }
 function renderPeople(){
-  renderChipGroup(personChips, state.people, selected.person, (name) => {
-    selected.person = name;
-    renderPeople();
+  personChips.innerHTML = '';
+  state.people.forEach(item => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip' + (selected.people.includes(item.name) ? ' selected' : '');
+    chip.style.setProperty('--chip-color', item.color);
+    chip.innerHTML = `<span class="chip-dot"></span>${item.emoji} ${escapeHtml(item.name)}`;
+    chip.addEventListener('click', () => {
+      const idx = selected.people.indexOf(item.name);
+      if(idx >= 0) selected.people.splice(idx, 1);
+      else selected.people.push(item.name);
+      renderPeople();
+      updateSplitHint();
+    });
+    personChips.appendChild(chip);
   });
+}
+
+function splitAmount(total, n){
+  const base = Math.floor(total / n);
+  const remainder = total - base * n;
+  const parts = [];
+  for(let i = 0; i < n; i++) parts.push(base + (i < remainder ? 1 : 0));
+  return parts;
+}
+
+function updateSplitHint(){
+  if(selected.people.length < 2){ splitHint.textContent = ''; return; }
+  const amount = getRawAmount();
+  if(!amount){ splitHint.textContent = `Split between ${selected.people.length} people.`; return; }
+  const parts = splitAmount(amount, selected.people.length);
+  const pieces = selected.people.map((name, i) => {
+    const meta = findMeta(state.people, name);
+    return `${meta.emoji} ${formatNumber(parts[i])}`;
+  });
+  splitHint.textContent = `Split: ${pieces.join(' · ')}`;
 }
 
 function renderAll(){
@@ -171,6 +204,18 @@ function renderBalanceFilter(){
     balanceFilterEl.appendChild(btn);
   });
 }
+
+/* ---------- Amount formatting ---------- */
+
+function getRawAmount(){
+  return Number((amountInput.value || '').replace(/,/g, '')) || 0;
+}
+
+amountInput.addEventListener('input', () => {
+  const digits = amountInput.value.replace(/[^0-9]/g, '');
+  amountInput.value = digits ? Number(digits).toLocaleString('en-US') : '';
+  updateSplitHint();
+});
 
 /* ---------- Type toggle ---------- */
 
@@ -258,9 +303,10 @@ modalSave.addEventListener('click', () => {
     renderSubcategories();
   } else if(modalTarget === 'person'){
     if(!state.people.some(i => i.name.toLowerCase() === name.toLowerCase())) state.people.push(item);
-    selected.person = name;
+    if(!selected.people.includes(name)) selected.people.push(name);
     renderPeople();
     renderBalanceFilter();
+    updateSplitHint();
   }
   saveState();
   modalOverlay.classList.add('hidden');
@@ -288,35 +334,40 @@ entryForm.addEventListener('submit', async (e) => {
   statusMsg.textContent = '';
   statusMsg.className = 'status-msg';
 
-  const amount = Number(amountInput.value);
+  const amount = getRawAmount();
   if(!amount || amount <= 0){ setStatus('Enter a valid amount.', true); return; }
   if(!selected.category){ setStatus('Pick a category.', true); return; }
   if(currentType === 'expense' && !selected.subcategory){ setStatus('Pick a subcategory.', true); return; }
-  if(!selected.person){ setStatus('Pick who this is for.', true); return; }
+  if(selected.people.length === 0){ setStatus('Pick who this is for.', true); return; }
   if(!settings.sheetUrl){ setStatus('Add your Google Sheet URL in settings first.', true); return; }
 
-  const tx = {
-    date: new Date().toISOString(),
+  const parts = splitAmount(amount, selected.people.length);
+  const now = new Date().toISOString();
+  const txs = selected.people.map((personName, i) => ({
+    date: now,
     type: currentType,
-    amount,
+    amount: parts[i],
     category: selected.category,
     subcategory: currentType === 'expense' ? selected.subcategory : '',
-    person: selected.person,
-  };
+    person: personName,
+  }));
 
   submitBtn.disabled = true;
   submitText.textContent = 'Saving…';
 
   try{
-    await fetch(settings.sheetUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(tx),
-    });
-    transactions.unshift(tx);
+    for(const tx of txs){
+      await fetch(settings.sheetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(tx),
+      });
+    }
+    transactions = [...txs].reverse().concat(transactions);
     renderTransactions();
     updateTotals();
     amountInput.value = '';
+    splitHint.textContent = '';
     setStatus('Saved ✓', false);
   }catch(err){
     setStatus('Could not reach the sheet. Check your connection or Sheet URL.', true);

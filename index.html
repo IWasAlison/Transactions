@@ -53,7 +53,7 @@
   <form class="entry-card" id="entry-form">
 
     <div class="amount-row">
-      <input type="number" inputmode="numeric" id="amount" class="amount-input" placeholder="0" min="0" step="1" required />
+      <input type="text" inputmode="numeric" id="amount" class="amount-input" placeholder="0" required />
       <span class="amount-unit">Toman</span>
     </div>
 
@@ -88,6 +88,7 @@
         <button type="button" class="add-chip-btn" data-target="person">+ Add</button>
       </div>
       <div class="chip-grid" id="person-chips"></div>
+      <p class="split-hint" id="split-hint"></p>
     </div>
 
     <button type="submit" class="submit-btn" id="submit-btn">
