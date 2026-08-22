@@ -2,12 +2,16 @@
 
 A tiny dark-mode, curvy-styled expense/income tracker in plain HTML/CSS/JS,
 using a Google Sheet as its database. Built to run for free on GitHub Pages.
+It also includes a simple shared To-Do list page, using the same Sheet as
+its database.
 
 ## Files
 
-- `index.html` — the page
-- `style.css` — dark mode, rounded/curvy styling
-- `app.js` — all logic (categories, chips, saving, syncing)
+- `index.html` — the money tracker page
+- `todo.html` — the to-do list page
+- `style.css` — dark mode, rounded/curvy styling, shared by both pages
+- `app.js` — money tracker logic (categories, chips, saving, syncing)
+- `todo.js` — to-do list logic (add/complete/delete, syncing)
 - `google-apps-script.gs` — backend code you paste into Google Apps Script
 - `manifest.json` — web app manifest, lets the site be added to a phone's
   home screen as an app
@@ -20,14 +24,17 @@ using a Google Sheet as its database. Built to run for free on GitHub Pages.
 2. Rename the first tab (bottom-left) to exactly: `Transactions`
 3. In row 1, add these column headers, in order:
    `Date | Type | Amount | Category | Subcategory | Person | Description`
-4. In the Sheet menu, go to **Extensions → Apps Script**.
-5. Delete the placeholder `myFunction() {}` code, and paste in the full
+4. Add a second tab (bottom-left, `+`) and rename it to exactly: `Todos`
+5. In row 1 of the `Todos` tab, add these column headers, in order:
+   `Id | CreatedAt | When | Who | Title | Description | Category | Done`
+6. In the Sheet menu, go to **Extensions → Apps Script**.
+7. Delete the placeholder `myFunction() {}` code, and paste in the full
    contents of `google-apps-script.gs`.
-6. Click **Deploy → New deployment**.
+8. Click **Deploy → New deployment**.
    - Select type: **Web app**
    - Execute as: **Me**
    - Who has access: **Anyone**
-7. Click **Deploy**, authorize the permissions it asks for, then copy the
+9. Click **Deploy**, authorize the permissions it asks for, then copy the
    **Web app URL** it gives you (ends in `/exec`).
 
 ## 2. Connect the website
@@ -54,6 +61,19 @@ using a Google Sheet as its database. Built to run for free on GitHub Pages.
 3. It'll appear as a standalone app named "Toman" with the dollar icon, and
    opens without Safari's address bar (via `manifest.json` and the
    `apple-mobile-web-app-*` meta tags in `index.html`).
+
+## To-Do list
+
+- Tap the ✅ icon in the top right of the money tracker (or open
+  `todo.html` directly) to reach the to-do list.
+- Each to-do has: who it's for (Ali, Asal, or Both), a date, a title, an
+  optional description, and a category (Asli, Wisdom, Clinic, Bee Gold).
+- It uses the same Sheet URL configured in Settings — no separate setup.
+  To-dos are stored in the `Todos` tab, separate from `Transactions`.
+- Tap the checkbox to mark a to-do done (it moves into a collapsible
+  "completed" section) or the 🗑 to delete it.
+- Use the filter row above the list to show only Ali's, Asal's, or shared
+  ("Both") to-dos.
 
 ## Notes
 

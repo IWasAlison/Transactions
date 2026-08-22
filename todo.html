@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Toman — To-Do</title>
+
+<link rel="icon" type="image/webp" href="media/icons/dollar.webp" />
+<link rel="apple-touch-icon" href="media/icons/dollar.webp" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#100e18" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Toman" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="blob blob-a"></div>
+<div class="blob blob-b"></div>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><img src="media/icons/dollar.webp" alt="" /></span>
+      <h1>To-Do</h1>
+    </div>
+    <div class="topbar-actions">
+      <a href="index.html" class="icon-btn" title="Money tracker" aria-label="Money tracker">💰</a>
+      <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <form class="entry-card" id="entry-form">
+
+    <div class="field">
+      <div class="field-head">
+        <label>When</label>
+      </div>
+      <input type="date" id="todo-when" class="field-input" required />
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>Who</label>
+      </div>
+      <div class="chip-grid" id="who-chips"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>Category</label>
+      </div>
+      <div class="chip-grid" id="todo-category-chips"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>Title</label>
+      </div>
+      <input type="text" id="todo-title" class="field-input" placeholder="What needs doing?" maxlength="120" required />
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>Description</label>
+      </div>
+      <textarea id="todo-description" class="field-input todo-textarea" placeholder="Details (optional)" maxlength="500"></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submit-btn">
+      <span id="submit-text">Add to-do</span>
+    </button>
+    <p class="status-msg" id="status-msg"></p>
+  </form>
+
+  <section class="history">
+    <div class="history-head">
+      <h2>To-dos</h2>
+      <button id="refresh-btn" class="icon-btn small" title="Refresh from sheet">↻</button>
+    </div>
+    <div class="balance-filter" id="who-filter"></div>
+    <div id="todo-list" class="tx-list">
+      <p class="empty-msg" id="empty-msg">No to-dos yet.</p>
+    </div>
+    <div id="done-section" class="hidden">
+      <button type="button" class="summary-tx-toggle" id="done-toggle" data-show="Show completed" data-hide="Hide completed">Show completed</button>
+      <div id="done-list" class="tx-list hidden"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Modal: settings -->
+<div id="settings-overlay" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>Settings</h3>
+    <p class="modal-sub">Google Sheet connection (Apps Script Web App URL)</p>
+    <input id="sheet-url" class="modal-input" placeholder="https://script.google.com/macros/s/.../exec" />
+    <p class="hint">Same connection used by the money tracker. Deploy <code>google-apps-script.gs</code> as a Web App and paste its URL here. See README.md.</p>
+    <div class="modal-actions">
+      <button type="button" id="settings-cancel" class="btn-ghost">Cancel</button>
+      <button type="button" id="settings-save" class="btn-solid">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="todo.js"></script>
+</body>
+</html>

@@ -104,6 +104,7 @@ h1,h2,h3{
   transition: transform .15s ease, background .15s ease;
 }
 .icon-btn:hover{ background: var(--surface-2); transform: translateY(-1px); }
+.icon-btn{ text-decoration: none; }
 .icon-btn.small{ width: 34px; height: 34px; font-size: 16px; }
 .topbar-actions{ display: flex; align-items: center; gap: 8px; }
 
@@ -592,5 +593,36 @@ h1,h2,h3{
   background: linear-gradient(135deg, #8b7bff, #6a5bd8);
   color: white;
 }
+
+/* Generic */
+.hidden{ display: none; }
+
+/* To-Do page */
+.todo-textarea{
+  resize: vertical;
+  min-height: 70px;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.4;
+}
+.who-filter, #who-filter{ margin-bottom: 10px; justify-content: flex-start; }
+.todo-row{ gap: 10px; }
+.todo-check, .todo-delete{
+  flex-shrink: 0;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s ease, transform .12s ease;
+}
+.todo-check:hover, .todo-delete:hover{ background: var(--surface-2); transform: translateY(-1px); }
+.todo-delete{ font-size: 14px; opacity: .7; }
+.todo-desc{ font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.todo-row.todo-done .tx-title{ text-decoration: line-through; color: var(--muted); }
+.todo-row.todo-done .todo-desc{ text-decoration: line-through; }
+#done-section{ margin-top: 12px; }
+#done-list{ margin-top: 10px; }
 
 ::selection{ background: var(--brand); color: white; }
