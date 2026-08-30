@@ -104,6 +104,10 @@ const settingsCancel = el('settings-cancel');
 const settingsSave = el('settings-save');
 const refreshBtn = el('refresh-btn');
 
+const confirmOverlay = el('confirm-overlay');
+const confirmCancel = el('confirm-cancel');
+const confirmDelete = el('confirm-delete');
+
 const summaryBtn = el('summary-btn');
 const summaryOverlay = el('summary-overlay');
 const summaryList = el('summary-list');
@@ -451,12 +455,31 @@ async function deleteTransaction(id){
   }
 }
 
+let pendingDeleteId = null;
+
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('.tx-delete');
   if(!btn) return;
   const row = btn.closest('.tx-row');
   if(!row || !row.dataset.id) return;
-  deleteTransaction(row.dataset.id);
+  pendingDeleteId = row.dataset.id;
+  confirmOverlay.classList.remove('hidden');
+});
+
+confirmCancel.addEventListener('click', () => {
+  pendingDeleteId = null;
+  confirmOverlay.classList.add('hidden');
+});
+confirmOverlay.addEventListener('click', (e) => {
+  if(e.target !== confirmOverlay) return;
+  pendingDeleteId = null;
+  confirmOverlay.classList.add('hidden');
+});
+confirmDelete.addEventListener('click', () => {
+  const id = pendingDeleteId;
+  pendingDeleteId = null;
+  confirmOverlay.classList.add('hidden');
+  if(id) deleteTransaction(id);
 });
 
 function renderTransactions(){

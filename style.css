@@ -418,14 +418,15 @@ h1,h2,h3{
   width: 30px; height: 30px;
   border-radius: 50%;
   border: none;
-  background: transparent;
-  font-size: 14px;
-  opacity: .7;
+  background: var(--surface-2);
+  font-size: 16px;
+  opacity: 1;
+  filter: brightness(1.6) saturate(1.3);
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   transition: background .15s ease, transform .12s ease;
 }
-.tx-delete:hover{ background: var(--surface-2); transform: translateY(-1px); opacity: 1; }
+.tx-delete:hover{ background: color-mix(in srgb, var(--expense) 22%, var(--surface-2)); transform: translateY(-1px); }
 
 /* Modal */
 .modal-overlay{
@@ -588,7 +589,7 @@ h1,h2,h3{
   gap: 10px;
   margin-top: 6px;
 }
-.btn-ghost, .btn-solid{
+.btn-ghost, .btn-solid, .btn-danger{
   flex: 1;
   padding: 13px;
   border-radius: var(--radius-pill);
@@ -604,6 +605,10 @@ h1,h2,h3{
 }
 .btn-solid{
   background: linear-gradient(135deg, #8b7bff, #6a5bd8);
+  color: white;
+}
+.btn-danger{
+  background: linear-gradient(135deg, #ff8787, var(--expense));
   color: white;
 }
 
