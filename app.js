@@ -351,6 +351,7 @@ entryForm.addEventListener('submit', async (e) => {
   const now = new Date().toISOString();
   const description = descriptionInput.value.trim();
   const txs = selected.people.map((personName, i) => ({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     date: now,
     type: currentType,
     amount: parts[i],
@@ -416,16 +417,47 @@ function txRowHtml(tx){
     + (tx.description ? ` · ${escapeHtml(tx.description)}` : '');
 
   return `
-    <div class="tx-row">
+    <div class="tx-row" data-id="${escapeHtml(tx.id || '')}">
       <div class="tx-emoji" style="--tx-color:${cat.color}33">${cat.emoji}</div>
       <div class="tx-info">
         <div class="tx-title">${titleText}</div>
         <div class="tx-sub">${subText}</div>
       </div>
       <div class="tx-amount ${tx.type}">${tx.type === 'income' ? '+' : '−'}${formatNumber(tx.amount)}</div>
+      <button type="button" class="tx-delete" aria-label="Delete">🗑</button>
     </div>
   `;
 }
+
+async function deleteTransaction(id){
+  const idx = transactions.findIndex(t => t.id === id);
+  if(idx === -1) return;
+  const [removed] = transactions.splice(idx, 1);
+  renderTransactions();
+  updateTotals();
+  if(!summaryOverlay.classList.contains('hidden')) renderSummary();
+  try{
+    await fetch(settings.sheetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', id }),
+    });
+  }catch(err){
+    transactions.splice(idx, 0, removed);
+    renderTransactions();
+    updateTotals();
+    if(!summaryOverlay.classList.contains('hidden')) renderSummary();
+    setStatus('Could not delete — check your connection.', true);
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.tx-delete');
+  if(!btn) return;
+  const row = btn.closest('.tx-row');
+  if(!row || !row.dataset.id) return;
+  deleteTransaction(row.dataset.id);
+});
 
 function renderTransactions(){
   txList.innerHTML = '';
@@ -469,6 +501,7 @@ async function loadTransactions(){
     const res = await fetch(settings.sheetUrl, { method: 'GET' });
     const rows = await res.json();
     transactions = rows.map(r => ({
+      id: String(r.Id ?? r.id ?? ''),
       date: r.Date || r.date,
       type: (r.Type || r.type || '').toLowerCase(),
       amount: Number(r.Amount || r.amount) || 0,

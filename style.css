@@ -413,6 +413,19 @@ h1,h2,h3{
 }
 .tx-amount.income{ color: var(--income); }
 .tx-amount.expense{ color: var(--expense); }
+.tx-delete{
+  flex-shrink: 0;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  opacity: .7;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s ease, transform .12s ease;
+}
+.tx-delete:hover{ background: var(--surface-2); transform: translateY(-1px); opacity: 1; }
 
 /* Modal */
 .modal-overlay{

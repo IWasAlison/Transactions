@@ -5,7 +5,7 @@
  * 1. Create a new Google Sheet.
  * 2. Rename the first tab to exactly: Transactions
  * 3. In row 1, add these headers (exact spelling):
- *    Date | Type | Amount | Category | Subcategory | Person | Description
+ *    Id | Date | Type | Amount | Category | Subcategory | Person | Description
  * 4. Add a second tab named exactly: Todos
  * 5. In row 1 of the Todos tab, add these headers (exact spelling):
  *    Id | CreatedAt | When | Who | Title | Description | Category | Done
@@ -55,9 +55,16 @@ function doPost(e) {
   if (body.resource === 'todo') {
     return handleTodoPost_(body);
   }
+  if (body.action === 'delete') {
+    const sheet = getSheet_(SHEET_NAME);
+    const row = findRowById_(sheet, body.id);
+    if (row > 0) sheet.deleteRow(row);
+    return jsonResponse_({ status: 'ok' });
+  }
 
   const sheet = getSheet_(SHEET_NAME);
   sheet.appendRow([
+    body.id || String(Date.now()),
     body.date || new Date().toISOString(),
     body.type || '',
     Number(body.amount) || 0,
@@ -85,17 +92,17 @@ function handleTodoPost_(body) {
       body.done ? 'TRUE' : 'FALSE',
     ]);
   } else if (action === 'toggle') {
-    const row = findTodoRow_(sheet, body.id);
+    const row = findRowById_(sheet, body.id);
     if (row > 0) sheet.getRange(row, 8).setValue(body.done ? 'TRUE' : 'FALSE');
   } else if (action === 'delete') {
-    const row = findTodoRow_(sheet, body.id);
+    const row = findRowById_(sheet, body.id);
     if (row > 0) sheet.deleteRow(row);
   }
 
   return jsonResponse_({ status: 'ok' });
 }
 
-function findTodoRow_(sheet, id) {
+function findRowById_(sheet, id) {
   if (sheet.getLastRow() < 2) return -1;
   const ids = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
   for (let i = 0; i < ids.length; i++) {

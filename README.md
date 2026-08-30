@@ -23,7 +23,7 @@ its database.
 1. Create a new Google Sheet.
 2. Rename the first tab (bottom-left) to exactly: `Transactions`
 3. In row 1, add these column headers, in order:
-   `Date | Type | Amount | Category | Subcategory | Person | Description`
+   `Id | Date | Type | Amount | Category | Subcategory | Person | Description`
 4. Add a second tab (bottom-left, `+`) and rename it to exactly: `Todos`
 5. In row 1 of the `Todos` tab, add these column headers, in order:
    `Id | CreatedAt | When | Who | Title | Description | Category | Done`
@@ -83,6 +83,8 @@ its database.
 - Categories, subcategories and people can be extended any time with the
   **+ Add** buttons — each new one gets its own emoji and color, which you
   pick from a small picker.
+- Tap the 🗑 on any transaction row (in the Recent list or the monthly
+  summary) to delete it — it's removed from the Sheet as well.
 - Category/subcategory/person lists are stored in the browser
   (`localStorage`), so they're per-device. Transaction data itself lives in
   the Google Sheet and is shared across every device that uses the same
@@ -93,6 +95,11 @@ its database.
 - Tap the 📊 icon in the top right for a monthly summary: income, expense
   and net totals per Jalali month, broken down by category. It respects
   whichever person filter is active on the Balance card.
+- If you set up your Sheet before the `Id` column existed, insert a new
+  column A in the `Transactions` tab (right-click column A header → "Insert
+  1 column left") and label it `Id`. Existing rows will have a blank Id
+  (so they can't be deleted from the app), but new entries will get one
+  automatically and can be deleted normally.
 - iOS's `apple-touch-icon` support for `.webp` files is inconsistent on
   older iOS versions — if the home screen icon doesn't pick up
   `dollar.webp` on your device, converting it to `.png` and pointing the
